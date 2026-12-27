@@ -131,7 +131,7 @@ def main() -> None:
     reg_b, w_b = simulate_conditioned_regime(rng, n_trials, years, alpha_mean=0.75, alpha_std=0.12, c_cap=12.0,  collapse_rate=0.05)
     reg_c, w_c = simulate_conditioned_regime(rng, n_trials, years, alpha_mean=0.55, alpha_std=0.10, c_cap=6.0,   collapse_rate=0.35)
 
-    # 単一因子アブレーション（ベースライン alpha=1.35, C_cap=200, lambda=0.0 から1因子ずつ変更）
+    # 単一因子アブレーション（ベースライン alpha=1.75, C_cap=200, lambda=0.0 から1因子ずつ変更）
     abl_specs = [
         ("基準（超指数 α=1.75, 障壁小）",              1.75, 200.0, 0.00, CRIMSON),
         ("αのみ変更（指数成長 α=1.00）",               1.00, 200.0, 0.00, GOLD),
@@ -141,7 +141,7 @@ def main() -> None:
     ]
     abl_results = []
     for label, a_m, cap_v, col_v, col_hex in abl_specs:
-        m_ab, w_ab = simulate_conditioned_regime(rng, n_trials, years, a_m, 0.12, cap_v, col_v)
+        m_ab, w_ab = simulate_conditioned_regime(rng, n_trials, years, a_m, 0.15, cap_v, col_v)
         med_27 = float(weighted_quantiles(m_ab[:, idx_27_end], w_ab, [0.5])[0])
         med_29 = float(weighted_quantiles(m_ab[:, idx_29_end], w_ab, [0.5])[0])
         p10x_27 = float(np.sum(w_ab[m_ab[:, idx_27_end] >= 10.0]) * 100.0)

@@ -51,6 +51,7 @@ PURPLE = "#a78bfa"
 def make_metr_chart() -> None:
     """1. METR Time Horizon 1.1: WLS正規回帰 + p50 vs p80 の落差 + 他社モデル併記"""
     # Primary METR TH 1.1 points (name, year, p50_min, ci_lo_min, ci_hi_min, is_frontier)
+    # Note: GPT-5.2 / Gemini 3.1 Pro / GPT-5.4 use approximate symmetric factor-of-2 log-CI for WLS weighting
     models = [
         ("GPT-4 (2023/03)",               2023.20,   4.0,   1.9,    8.0, True),
         ("Claude 3.5 Sonnet (2024/06)",   2024.47,  11.0,   5.5,   22.0, True),
@@ -210,14 +211,14 @@ def make_metr_chart() -> None:
 
     ax2.annotate(
         "成功率を50%→80%に\n引き上げるだけで\n約10分の1へ急落！",
-        xy=(0 + w_bar / 2, 1.3), xytext=(0.05, 8.2),
+        xy=(0 + w_bar / 2, 2.55), xytext=(0.05, 8.6),
         color=TEXT, fontsize=8.8, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.42", facecolor="#1e293b", edgecolor=CRIMSON, lw=1.2),
         arrowprops=dict(arrowstyle="->", color=CRIMSON, lw=1.4),
     )
     ax2.annotate(
         "約5.6分の1へ急落",
-        xy=(1 + w_bar / 2, 3.3), xytext=(0.82, 11.2),
+        xy=(1 + w_bar / 2, 4.55), xytext=(0.82, 11.4),
         color=TEXT, fontsize=8.8, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.38", facecolor="#1e293b", edgecolor=CRIMSON, lw=1.2),
         arrowprops=dict(arrowstyle="->", color=CRIMSON, lw=1.4),
@@ -367,7 +368,7 @@ def make_pdoom_chart() -> None:
     ax2.set_facecolor(PANEL)
     experts = [
         ("Yann LeCun\n（AMI Labs創業者・元Meta / チューリング賞）", 0.01, EMERALD, "≤ 0.01%（比喩・期限未定義）"),
-        ("Metaculus コミュニティ\n（予測市場 / AI起因の今世紀内滅亡）", 3.0, CYAN, "約 3%（2100年まで）"),
+        ("Metaculus コミュニティ\n（予測集約コミュニティ / 今世紀内滅亡）", 3.0, CYAN, "約 3%（2100年まで）"),
         ("ESPAI 2024 研究者中央値\n（トップ会議論文著者 1,580名統合）", 10.0, GOLD, "10%（平均18.2%・期限なし）"),
         ("Geoffrey Hinton\n（ノーベル物理学賞 / BBC Radio 4）", 15.0, GOLD, "10〜20%（30年以内・中央15%）"),
         ("Paul Christiano\n（元OpenAI / 元US AISI研究責任者）", 50.0, CRIMSON, "約 50%（広義の制御喪失）"),

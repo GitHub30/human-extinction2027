@@ -19,10 +19,12 @@ from __future__ import annotations
 
 import argparse
 import ast
+import io
 import os
 import re
 import subprocess
 import sys
+import tokenize
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -88,7 +90,15 @@ def analyze_python_source(source: str, path: str) -> tuple[int, list[Finding], i
 
 
 def count_suppressions(source: str) -> int:
-    return sum(1 for line in source.splitlines() if SUPPRESS_RE.search(line))
+    """文字列リテラルではなく実際のPythonコメントトークン内の黙殺コメントのみを数える。"""
+    count = 0
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+            if tok.type == tokenize.COMMENT and SUPPRESS_RE.search(tok.string):
+                count += 1
+    except tokenize.TokenError:
+        return sum(1 for line in source.splitlines() if SUPPRESS_RE.search(line))
+    return count
 
 
 def git_show(rev: str, path: str) -> str | None:
@@ -161,16 +171,20 @@ def run_self_test() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="AI PR 報酬ハッキング（テスト改ざん）検知CIガード")
-    parser.add_argument("--base", default="HEAD~1", help="比較ベースのリビジョン")
-    parser.add_argument("--head", default="HEAD", help="比較対象のリビジョン")
+    parser.add_argument("revs", nargs="*", help="任意の位置引数: [base] [head]")
+    parser.add_argument("--base", default=None, help="比較ベースのリビジョン")
+    parser.add_argument("--head", default=None, help="比較対象のリビジョン")
     parser.add_argument("--self-test", action="store_true", help="内蔵セルフテストを実行")
     args = parser.parse_args()
 
     if args.self_test:
         return run_self_test()
 
+    base = args.base or (args.revs[0] if len(args.revs) >= 1 else "HEAD~1")
+    head = args.head or (args.revs[1] if len(args.revs) >= 2 else "HEAD")
+
     proc = subprocess.run(
-        ["git", "diff", "--name-only", args.base, args.head],
+        ["git", "diff", "--name-only", base, head],
         capture_output=True, text=True, check=True,
     )
     changed = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
@@ -189,8 +203,8 @@ def main() -> int:
         )
 
     for path in py_changed:
-        old_src = git_show(args.base, path)
-        new_src = git_show(args.head, path)
+        old_src = git_show(base, path)
+        new_src = git_show(head, path)
         findings.extend(inspect_pair(path, old_src, new_src))
 
     if findings:

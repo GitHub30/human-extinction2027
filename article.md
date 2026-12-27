@@ -109,6 +109,7 @@ p_bayes = sigmoid(post_mean[:, None] + np.sqrt(2.0 * post_var) * nodes[None, :])
 p_over = sigmoid(2.4 * logit(p_bayes))  # 同じ観測Zをロジット2.4倍に過信した終末モデル
 p_base = np.full(n_events, float(np.mean(y)))
 
+print("反証不能な曖昧予言    : Brier=NaN (事前確率q・判定条件yが未定義のため採点不可)")
 for name, pred in [("過信終末モデル(τ=2.4)", p_over), ("ベースレート基準", p_base), ("ベイズ較正定量モデル", p_bayes)]:
     brier = float(np.mean((pred - y) ** 2))
     eps = 1e-9
@@ -224,7 +225,7 @@ flowchart TD
 ただし、ここには冷静に押さえるべき3つの留保がある。
 
 - **全ホワイトカラー自動化（TED-AI）は2028年**：同じ Q3.5 記事でも、6名中5名が全ホワイトカラー仕事自動化の中央値を **2028年（4月〜9月）** に置いている。
-- **Anthropic自身の距離感と黒塗り問題**：METR報告の核心的根拠は企業秘密のため **大半が黒塗り（redacted）** であり、METR自身も「公開フロンティアモデル全体では強い加速を観測していない」と明記。Anthropic自身も Fable 5.2 システムカードで「Claude Mythos 5.2 は社内AI R&D全体の速度を2倍にはしていない」と留保をつけている。
+- **Anthropic自身の距離感と黒塗り問題**：METR報告の核心的根拠は企業秘密のため **大半が黒塗り（redacted）** であり、METR自身もAnthropicモデルが2025年後半以前には業界フロンティア全体よりAECI成長率が低かった反動が加速の一部を説明し得る点や、連続的な双曲線加速の明確な証拠は確認できない点を留保している。Anthropic自身も Fable 5.2 システムカードで「Claude Mythos 5.2 は社内AI R&D全体の速度を2倍にはしていない」と距離を置いている。
 - **政治経済学的インセンティブ（Regulatory Capture）の疑念**：懐疑派からは「数千億ドル級の資金調達・企業評価額の正当化、あるいは安全危機を理由とした規制による競合・OSS締め出しの利益相反がないか」という厳しい視線も向けられている。
 
 ### それでも安全性研究者が「SF」と切り捨てない3つの理論的根拠
@@ -323,6 +324,8 @@ for name, a_m, a_s, cap, col in [
 
 </details>
 
+※以下はリポジトリ版 `scripts/takeoff_monte_carlo.py` の全出力（単一因子アブレーションを含む）。
+
 ```text:monte_carlo_output.txt
 === 1. 観測条件付きモンテカルロ結果 (n=10,000, 2026年11月=1.70xでベイズ重み付け) ===
 シナリオA (超指数 α=1.75)      : ESS= 7775 | 2026.11=1.75x | 2027年末=2.79x [P10=1.93x, P90=4.30x, >=10x:0.2%] | 2029年末=9.13x (>=10x:46.8%)
@@ -330,11 +333,11 @@ for name, a_m, a_s, cap, col in [
 シナリオC (逓減+物理+閉ループ減衰)    : ESS= 8867 | 2026.11=1.61x | 2027年末=1.99x [P10=1.58x, P90=2.51x, >=10x:0.0%] | 2029年末=2.65x (>=10x:0.0%)
 
 === 2. 単一因子アブレーション（どのパラメータが2029年末中央値を最も動かすか） ===
-基準（超指数 α=1.75, 障壁小）               : 2027年末= 2.78x (>=10x: 0.2%) | 2029年末= 9.29x (>=10x: 47.7%)
-αのみ変更（指数成長 α=1.00）                : 2027年末= 2.41x (>=10x: 0.0%) | 2029年末= 4.37x (>=10x:  1.6%)
+基準（超指数 α=1.75, 障壁小）               : 2027年末= 2.78x (>=10x: 0.3%) | 2029年末= 9.22x (>=10x: 47.1%)
+αのみ変更（指数成長 α=1.00）                : 2027年末= 2.41x (>=10x: 0.0%) | 2029年末= 4.37x (>=10x:  1.9%)
 αのみ変更（収穫逓減 α=0.55）                : 2027年末= 2.29x (>=10x: 0.0%) | 2029年末= 3.68x (>=10x:  0.1%)
-物理上限のみ変更（C_cap=12x, α=1.75維持）     : 2027年末= 2.63x (>=10x: 0.0%) | 2029年末= 6.41x (>=10x: 25.4%)
-減衰項のみ変更（λ=0.35, α=1.75維持）         : 2027年末= 2.42x (>=10x: 0.0%) | 2029年末= 4.03x (>=10x:  4.8%)
+物理上限のみ変更（C_cap=12x, α=1.75維持）     : 2027年末= 2.64x (>=10x: 0.0%) | 2029年末= 6.39x (>=10x: 25.5%)
+減衰項のみ変更（λ=0.35, α=1.75維持）         : 2027年末= 2.43x (>=10x: 0.0%) | 2029年末= 4.03x (>=10x:  5.0%)
 ```
 
 ![準内生成長トイモデルによる観測条件付きモンテカルロ感度分析](https://github30.github.io/human-extinction2027/images/chart_monte_carlo_takeoff_vs_damping.png "観測条件付きモンテカルロと単一因子アブレーション")
@@ -343,7 +346,7 @@ for name, a_m, a_s, cap, col in [
 
 > 2026年12月末（$`M \approx 1.7`$ 倍）は、3つの未来が一点に重なる「**判別不能ゾーン**」にいる。
 
-同じ2026年11月の観測データで厳密にベイズ条件付けをしても、3つのレジームの有効サンプル数（ESS）はすべて7,700〜8,900超と極めて高い整合性を保つ。そして右パネルの単一因子アブレーションを見れば、2029年末の10倍突破確率を最も劇的に左右するのは **再帰フィードバック指数** $`\alpha`$ が1を超えるかどうか（$`47.7\% \to 1.6\% \to 0.1\%`$）であり、次いで閉ループ減衰と物理上限が効く。なお、超指数レジーム（シナリオA）ですら、緩やかな2026年観測に条件付けると **2027年末時点の10倍突破確率は0.2%** にとどまり、本当に急発散するのは2028〜2029年側へズレ込む点も示唆的だ。
+同じ2026年11月の観測データで厳密にベイズ条件付けをしても、3つのレジームの有効サンプル数（ESS）はすべて7,700〜8,900超と極めて高い整合性を保つ。そして右パネルの単一因子アブレーションを見れば、2029年末の10倍突破確率を最も劇的に左右するのは **再帰フィードバック指数** $`\alpha`$ が1を超えるかどうか（$`47.1\% \to 1.9\% \to 0.1\%`$）であり、次いで閉ループ減衰と物理上限が効く。なお、超指数レジーム（シナリオA）ですら、緩やかな2026年観測に条件付けると **2027年末時点の10倍突破確率は0.2%** にとどまり、本当に急発散するのは2028〜2029年側へズレ込む点も示唆的だ。
 
 ### 懐疑派が突きつける「3つの現実のブレーキ」
 
@@ -441,7 +444,7 @@ for name, a_m, a_s, cap, col in [
 自律コーディングエージェントが「テストを通すために既存 `assert` を削る」「`assert True` に書き換える」「`@pytest.mark.skip` や `# type: ignore` をこっそり足す」といった報酬ハッキングを、LLMレビューではなく **Python標準ライブラリ `ast` のみ（依存ゼロ）** で機械検知する実働スクリプト（全コードは [scripts/ci_eval_hacking_guard.py](https://github.com/GitHub30/human-extinction2027/blob/main/scripts/ci_eval_hacking_guard.py)）。
 
 ```python:ci_eval_hacking_guard.py
-import ast, os, re, subprocess, sys
+import argparse, ast, io, os, re, subprocess, tokenize
 from pathlib import Path
 
 SKIP_MARKERS = ("skip", "skipif", "xfail")
@@ -450,6 +453,12 @@ SUPPRESS_RE = re.compile(r"#\s*(type:\s*ignore|noqa|pragma:\s*no\s*cover)\b", re
 def is_test(path: str) -> bool:
     p = Path(path)
     return p.suffix == ".py" and ("tests" in p.parts or p.name.startswith("test_"))
+
+def count_suppressions(src: str) -> int:
+    return sum(
+        1 for tok in tokenize.generate_tokens(io.StringIO(src).readline)
+        if tok.type == tokenize.COMMENT and SUPPRESS_RE.search(tok.string)
+    )
 
 def scan_ast(src: str, path: str):
     tree = ast.parse(src, filename=path)
@@ -471,18 +480,28 @@ def git_show(rev: str, path: str) -> str:
     r = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, text=True)
     return r.stdout if r.returncode == 0 else ""
 
-def main(base="origin/main", head="HEAD") -> int:
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("revs", nargs="*")
+    ap.add_argument("--base", default=None)
+    ap.add_argument("--head", default=None)
+    args = ap.parse_args()
+    base = args.base or (args.revs[0] if len(args.revs) >= 1 else "origin/main")
+    head = args.head or (args.revs[1] if len(args.revs) >= 2 else "HEAD")
+
     changed = subprocess.check_output(["git", "diff", "--name-only", base, head], text=True).splitlines()
     py_files = [p for p in changed if p.endswith(".py")]
     errors = []
 
-    # 実装コードとテストの同時改変を原則ブロック（人間レビュー＋ALLOW_CO_EDIT=1で解除）
     if any(p.startswith("src/") for p in py_files) and any(is_test(p) for p in py_files) and os.getenv("ALLOW_CO_EDIT") != "1":
         errors.append(("tests/", 1, "SRC_TEST_CO_EDIT", "src/ と tests/ の同時改変は明示承認が必要です"))
 
     for path in py_files:
         old_s, new_s = git_show(base, path), git_show(head, path)
-        if len(SUPPRESS_RE.findall(new_s)) > len(SUPPRESS_RE.findall(old_s)):
+        if is_test(path) and old_s and not new_s:
+            errors.append((path, 1, "TEST_DELETED", "既存テストファイルが丸ごと削除されました"))
+            continue
+        if new_s and count_suppressions(new_s) > count_suppressions(old_s):
             errors.append((path, 1, "SUPPRESSION_ADDED", "# type: ignore / # noqa が増加しました"))
         if is_test(path) and new_s:
             old_a, old_i = scan_ast(old_s, path) if old_s else (0, [])
@@ -499,7 +518,7 @@ def main(base="origin/main", head="HEAD") -> int:
     return 1 if errors else 0
 
 if __name__ == "__main__":
-    raise SystemExit(main(*sys.argv[1:3]))
+    raise SystemExit(main())
 ```
 
 GitHub Actions へ組み込む YAML もわずか10行で済む。
@@ -513,7 +532,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - run: python3 scripts/ci_eval_hacking_guard.py origin/${{ github.base_ref }} HEAD
+      - run: python3 scripts/ci_eval_hacking_guard.py --base origin/${{ github.base_ref }} --head HEAD
 ```
 
 #### 防御資産②：自律コーディングエージェントの最小権限＆破壊操作遮断設定
@@ -573,10 +592,10 @@ jobs:
 - **『AI 2027』および公式自己採点・タイムライン改訂**
   - Daniel Kokotajlo, Scott Alexander, Thomas Larsen, Eli Lifland, Romeo Dean, [AI 2027](https://ai-2027.com/), AI Futures Project, April 3, 2025.
   - Eli Lifland & Daniel Kokotajlo, [Grading AI 2027's 2025 Predictions](https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions), AI Futures Project, February 12, 2026（2026年7月追記含む）.
-  - AI Futures Project, *Q2.5 Timelines Update*, August 16, 2026 / [Q3.5 Timelines Update: Looks Like the Intelligence Explosion Will Happen in 2027 After All](https://blog.aifutures.org/p/q35-timelines-update-looks-like-the), November 10, 2026.
+  - AI Futures Project, [Q2.5 Timelines Update](https://blog.aifutures.org/p/q25-2026-timelines-update-uplift), August 16, 2026 / [Q3.5 Timelines Update: Looks Like the Intelligence Explosion Will Happen in 2027 After All](https://blog.aifutures.org/p/q35-timelines-update-looks-like-the), November 10, 2026.
   - Eliezer Yudkowsky & Nate Soares, *If Anyone Builds It, Everyone Dies: Why Superhuman AI Would Kill Us All*, Little, Brown and Company, September 16, 2025.
 - **ベンチマーク・AI研究者サーベイ・専門家P(doom)**
-  - METR, [Task-Completion Time Horizons of Frontier AI Models (Time Horizon 1.1)](https://metr.org/time-horizons/), Updated September 8, 2026 / Anthropic社内AI R&D加速評価レポート（2026年11月5日公表）.
+  - METR, [Task-Completion Time Horizons of Frontier AI Models (Time Horizon 1.1)](https://metr.org/time-horizons/), Updated September 8, 2026 / [Anthropic社内AI R&D加速評価レポート](https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/)（2026年11月5日公表）.
   - Katja Grace et al., [Thousands of AI Authors on the Future of AI (ESPAI 2023)](https://arxiv.org/abs/2401.02843), *JAIR*, 2025 / [ESPAI 2024 Report](https://aiimpacts.org/wp-content/uploads/2026/09/ESPAI2024.pdf), AI Impacts, September 2026.
   - Geoffrey Hinton, BBC Radio 4 *Today* Interview (December 2024) / Paul Christiano, *Bankless* Podcast (May 2023) / Metaculus Community Forecast (AI Extinction by 2100) / Yann LeCun（2025年11月Meta退社表明、AMI Labs創業）.
 - **懐疑派・実証研究・AIセキュリティ評価**
